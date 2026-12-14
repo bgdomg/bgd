@@ -1095,7 +1095,12 @@ const PAUZA = {
   data: "2026-12-22",
   sfarsit: "2027-01-10",
   ora: "00:00",
-  text: "Vacanță 22 decembrie 2026 - 10 ianuarie 2027."
+  /* Textul se construiește automat din meciurile jucate în 2026, ca cifrele
+     să rămână corecte la fiecare actualizare de rezultat. */
+  text: () => {
+    const s = statisticiFinal2026();
+    return `Final de 2026 • MJ = ${s.mj} • Victorii = ${s.v} • Infrangeri = ${s.i} • Goluri marcate = ${s.gm} • Goluri primite = ${s.gp}`;
+  }
 };
 
 /* 4) ALTE_MECIURI — meciurile din campionat ale tuturor echipelor din grupă
@@ -1338,6 +1343,23 @@ function randCard(m){
   `;
 }
 
+/* Statistica de final de an, calculată doar din meciurile din 2026.
+   Regulă identică cu tabul Statistici: jucate, neanulate, cu scor valid. */
+function statisticiFinal2026(){
+  const s = { mj:0, v:0, i:0, gm:0, gp:0 };
+  MECIURI.forEach(m => {
+    if(!m.jucat || m.anulat || !String(m.data).startsWith("2026")) return;
+    const e = Number(m.scorEric), a = Number(m.scorAdversar);
+    if(!Number.isFinite(e) || !Number.isFinite(a)) return;
+    s.mj += 1;
+    if(e > a) s.v += 1;
+    else if(e < a) s.i += 1;
+    s.gm += e;
+    s.gp += a;
+  });
+  return s;
+}
+
 /* Cardul de pauză: arată ca un card de meci și rămâne afișat permanent. */
 function randCardPauza(){
   const inceput = parseData(PAUZA);
@@ -1351,7 +1373,7 @@ function randCardPauza(){
       </div>
       <div class="meci-corp">
         <div class="meci-echipe">
-          <span class="pauza-text">${PAUZA.text}</span>
+          <span class="pauza-text">${PAUZA.text()}</span>
         </div>
       </div>
       <div class="meci-data meci-data-sfarsit">
