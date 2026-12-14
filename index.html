@@ -324,6 +324,9 @@
     border-style:dashed;
     border-color:var(--accent-inchis);
   }
+  .card-pauza .pauza-val{
+    color:var(--accent);
+  }
   .meci-data.meci-data-sfarsit{
     border-right:0;
     border-left:1px solid var(--linie);
@@ -1099,7 +1102,7 @@ const PAUZA = {
      să rămână corecte la fiecare actualizare de rezultat. */
   text: () => {
     const s = statisticiFinal2026();
-    return `Final de 2026 • MJ = ${s.mj} • Victorii = ${s.v} • Infrangeri = ${s.i} • Goluri marcate = ${s.gm} • Goluri primite = ${s.gp}`;
+    return `Final de 2026 • MJ = <span class="pauza-val">${s.mj}</span> • Victorii = <span class="pauza-val">${s.v}</span> • Infrangeri = <span class="pauza-val">${s.i}</span> • GM = <span class="pauza-val">${s.gm}</span> • GP = <span class="pauza-val">${s.gp}</span>`;
   }
 };
 
