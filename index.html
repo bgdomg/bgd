@@ -638,6 +638,25 @@
     color:var(--accent);
     margin-right:2px;
   }
+  .stat-an-filtre{
+    display:inline-flex;
+    flex-wrap:wrap;
+    gap:6px;
+    margin-left:8px;
+    vertical-align:middle;
+  }
+  .stat-an-btn{
+    font-family:'Karla', sans-serif;
+    border:1px solid var(--linie);
+    background:rgba(255,255,255,0.05);
+    color:var(--text-dim);
+    cursor:pointer;
+  }
+  .stat-an-btn.activ{
+    background:var(--accent);
+    border-color:var(--accent);
+    color:#04342C;
+  }
   .statistici-tabel-wrap{
     position:relative;
     z-index:1;
@@ -699,6 +718,38 @@
   }
   .statistici-tabel tr.infrangeri td.total{ color:#E5484D; }
   .statistici-tabel tr.egaluri td.total{ color:#F5C542; }
+  .stat-extreme{
+    position:relative;
+    z-index:1;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:8px;
+    margin-top:14px;
+  }
+  .stat-extrem{
+    min-width:0;
+    padding:9px 12px;
+    border:1px solid var(--linie);
+    border-radius:9px;
+    background:rgba(255,255,255,0.03);
+  }
+  .extrem-eticheta{
+    display:block;
+    margin-bottom:3px;
+    font-size:0.62rem;
+    font-weight:700;
+    letter-spacing:0.05em;
+    text-transform:uppercase;
+    color:var(--text-dim);
+  }
+  .extrem-valoare{
+    display:block;
+    font-family:'Oswald', sans-serif;
+    font-size:0.98rem;
+    color:var(--text);
+  }
+  .stat-extrem.victorie .extrem-valoare{ color:var(--accent); }
+  .stat-extrem.infrangere .extrem-valoare{ color:#E5484D; }
   .row-label{ display:block; }
   .mini-bar{
     display:flex;
@@ -731,6 +782,8 @@
     .statistici-tabel tbody th{ padding-left:8px; }
     .statistici-tabel tbody th{ font-size:0.78rem; }
     .statistici-tabel tbody td.total{ font-size:1rem; }
+    .stat-an-filtre{ margin-left:0; margin-top:7px; }
+    .stat-extreme{ grid-template-columns:1fr; }
     .mini-bar{ max-width:78px; height:3px; margin-top:5px; }
     .cat-dot{ display:none; }
     .th-lung{ display:none; }
@@ -1485,6 +1538,10 @@ function pornesteNumaratoare(dataTinta){
 
 let filtruActiv = "Toate";
 let tabActiv = "viitoare";
+/* Filtrele de an pentru tabul Statistici. "All time" = toate meciurile
+   cumulate; 2027 e deja pregătit pentru meciurile care vor urma. */
+let statAnActiv = "2026";
+const ANURI_STAT = ["2026", "2027", "All time"];
 
 function randFiltre(){
   const zona = document.getElementById("filtre-lista");
@@ -1683,10 +1740,12 @@ function categorieCompetitie(nume){
   return "turneu";
 }
 
-function calculeazaStatistici(){
+function calculeazaStatistici(an){
   const nou = () => ({ jucate:0, v:0, e:0, i:0, marcate:0, primite:0 });
   const total = nou();
   const peCategorii = { campionat:nou(), turneu:nou(), amical:nou() };
+  let ceaMaiCategorica = null;
+  let ceaMaiDrastica = null;
 
   function adauga(t, scorEric, scorAdversar){
     t.jucate += 1;
@@ -1700,10 +1759,17 @@ function calculeazaStatistici(){
 
   MECIURI.forEach(m => {
     if(!m.jucat || m.anulat) return;
+    if(an !== "All time" && !String(m.data).startsWith(an)) return;
 
     const scorEric = Number(m.scorEric);
     const scorAdversar = Number(m.scorAdversar);
     if(!Number.isFinite(scorEric) || !Number.isFinite(scorAdversar)) return;
+
+    const diferenta = scorEric - scorAdversar;
+    const adversar = m.eric === "gazda" ? m.oaspete : m.gazda;
+    const detaliu = { scorEric, scorAdversar, adversar, data:m.data, diferenta };
+    if(diferenta > 0 && (!ceaMaiCategorica || diferenta > ceaMaiCategorica.diferenta)) ceaMaiCategorica = detaliu;
+    if(diferenta < 0 && (!ceaMaiDrastica || diferenta < ceaMaiDrastica.diferenta)) ceaMaiDrastica = detaliu;
 
     const categorie = categorieCompetitie(m.competitie);
     const grup = peCategorii[categorie] || peCategorii.turneu;
@@ -1712,14 +1778,22 @@ function calculeazaStatistici(){
     adauga(grup, scorEric, scorAdversar);
   });
 
-  return { total, peCategorii };
+  return { total, peCategorii, ceaMaiCategorica, ceaMaiDrastica };
 }
 
 function randStatistici(){
   const zona = document.getElementById("lista-statistici");
   if(!zona) return;
 
-  const { total, peCategorii } = calculeazaStatistici();
+  const { total, peCategorii, ceaMaiCategorica, ceaMaiDrastica } = calculeazaStatistici(statAnActiv);
+
+  const dataScurta = s => {
+    const [an, luna, zi] = String(s).split("-");
+    return `${zi}.${luna}.${an}`;
+  };
+  const extremHtml = (m) => m
+    ? `${m.scorEric}-${m.scorAdversar} cu ${m.adversar} · ${dataScurta(m.data)}`
+    : "—";
 
   const CULORI = {
     campionat: "63,194,176",
@@ -1761,7 +1835,12 @@ function randStatistici(){
 
   zona.innerHTML = `
     <div class="statistici-grup">
-      <p class="statistici-meta"><strong>${total.jucate}</strong> ${total.jucate === 1 ? "meci jucat" : "meciuri jucate"} · toate competițiile</p>
+      <p class="statistici-meta">
+        <strong>${total.jucate}</strong> ${total.jucate === 1 ? "meci jucat" : "meciuri jucate"} · toate competițiile
+        <span class="stat-an-filtre">
+          ${ANURI_STAT.map(an => `<button type="button" class="tag stat-an-btn ${an === statAnActiv ? "activ" : ""}" data-stat-an="${an}">${an}</button>`).join("")}
+        </span>
+      </p>
       <div class="statistici-tabel-wrap">
         <table class="statistici-tabel">
           <caption class="sr-only">Statistici Eric Dinu: total și defalcare pe campionat, turnee și amicale</caption>
@@ -1783,8 +1862,25 @@ function randStatistici(){
           </tbody>
         </table>
       </div>
+      <div class="stat-extreme">
+        <div class="stat-extrem victorie">
+          <span class="extrem-eticheta">Cea mai categorică victorie</span>
+          <span class="extrem-valoare">${extremHtml(ceaMaiCategorica)}</span>
+        </div>
+        <div class="stat-extrem infrangere">
+          <span class="extrem-eticheta">Cea mai drastică înfrângere</span>
+          <span class="extrem-valoare">${extremHtml(ceaMaiDrastica)}</span>
+        </div>
+      </div>
     </div>
   `;
+
+  zona.querySelectorAll(".stat-an-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      statAnActiv = btn.dataset.statAn;
+      randStatistici();
+    });
+  });
 }
 
 randTot();
