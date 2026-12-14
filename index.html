@@ -320,6 +320,15 @@
   }
   .card-meci.jucat{ background:var(--bg-elev-2); }
   .card-meci.simplu{ padding:8px 14px; gap:0; }
+  .card-meci.card-pauza{
+    border-style:dashed;
+    border-color:var(--accent-inchis);
+  }
+  .card-pauza .pauza-text{
+    font-size:0.9rem;
+    font-weight:600;
+    color:var(--text);
+  }
 
   .meci-data{
     flex:0 0 66px;
@@ -1075,6 +1084,16 @@ const MECIURI = [
 
 ];
 
+/* 3b) PAUZA — card informational afisat permanent in taburile "Meciuri
+   viitoare" si "Rezultate", la locul sau cronologic: dupa ultimul meci
+   dinainte de 21.12 si inainte de meciurile adaugate dupa 11.01.
+   Nu dispare la schimbarea filtrului si nici cand se adauga meciuri noi. */
+const PAUZA = {
+  data: "2026-12-21",
+  ora: "00:00",
+  text: "Ultimul antrenament: 21 decembrie. Pauză până pe 11 ianuarie."
+};
+
 /* 4) ALTE_MECIURI — meciurile din campionat ale tuturor echipelor din grupă
    (inclusiv cele ale lui Eric Dinu)
    - "etapa": numarul etapei (1..13)
@@ -1315,6 +1334,24 @@ function randCard(m){
   `;
 }
 
+/* Cardul de pauză: arată ca un card de meci și rămâne afișat permanent. */
+function randCardPauza(){
+  const d = parseData(PAUZA);
+  return `
+    <div class="card-meci card-pauza">
+      <div class="meci-data">
+        <div class="zi">${String(d.getDate()).padStart(2,"0")}</div>
+        ${lunaSiAnHtml(d)}
+      </div>
+      <div class="meci-corp">
+        <div class="meci-echipe">
+          <span class="pauza-text">${PAUZA.text}</span>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
 /* Ultimul rezultat din istoric împotriva aceluiași adversar. */
 function rezultatAnterior(meci){
   const adversar = meci.eric === "gazda" ? meci.oaspete : meci.gazda;
@@ -1475,13 +1512,26 @@ function randTot(){
   const viitoare = meciuriFiltrate.filter(m => !m.jucat).sort((a,b) => parseData(a) - parseData(b));
   const jucate = meciuriFiltrate.filter(m => m.jucat).sort((a,b) => parseData(b) - parseData(a));
 
-  document.getElementById("lista-viitoare").innerHTML = viitoare.length
-    ? viitoare.map(randCard).join("")
-    : `<div class="gol">Nu sunt meciuri viitoare pentru acest filtru.</div>`;
+  /* Cardul de pauză rămâne afișat permanent în ambele taburi, la locul său
+     cronologic: în lista crescătoare înainte de primul meci după 21.12, iar
+     în lista descrescătoare înaintea rezultatelor mai vechi de 21.12.
+     Meciurile noi adăugate după 11.01 vin automat după acest card. */
+  const dataPauza = parseData(PAUZA);
+  const cuPauza = (lista, ord, mesajGol) => {
+    const carduri = lista.map(randCard);
+    const pozitie = lista.findIndex(m => ord > 0
+      ? parseData(m) > dataPauza
+      : parseData(m) < dataPauza);
+    carduri.splice(pozitie === -1 ? carduri.length : pozitie, 0, randCardPauza());
+    if(!lista.length) carduri.push(`<div class="gol">${mesajGol}</div>`);
+    return carduri.join("");
+  };
 
-  document.getElementById("lista-rezultate").innerHTML = jucate.length
-    ? jucate.map(randCard).join("")
-    : `<div class="gol">Încă nu există rezultate pentru acest filtru.</div>`;
+  document.getElementById("lista-viitoare").innerHTML = cuPauza(
+    viitoare, 1, "Nu sunt meciuri viitoare pentru acest filtru.");
+
+  document.getElementById("lista-rezultate").innerHTML = cuPauza(
+    jucate, -1, "Încă nu există rezultate pentru acest filtru.");
 
   randAlteMeciuri();
   randStatistici();
