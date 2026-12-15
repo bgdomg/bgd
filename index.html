@@ -990,6 +990,30 @@
     .meci-sub{ font-size:0.58rem; gap:2px 4px; }
     .meci-sub .tag{ font-size:0.58rem; padding:2px 5px; }
   }
+
+  /* ---------- ZĂPADĂ discretă ---------- */
+  #zapada{
+    position:fixed;
+    inset:0;
+    z-index:60;
+    pointer-events:none;
+    overflow:hidden;
+  }
+  .fulg{
+    position:absolute;
+    top:-12px;
+    border-radius:50%;
+    background:#FFFFFF;
+    will-change:transform;
+    animation:cade linear infinite;
+  }
+  @keyframes cade{
+    from{ transform:translate3d(0,-12px,0); }
+    to  { transform:translate3d(var(--drift),105vh,0); }
+  }
+  @media (prefers-reduced-motion: reduce){
+    #zapada{ display:none; }
+  }
 </style>
 </head>
 <body>
@@ -2184,6 +2208,32 @@ randTot();
   document.addEventListener("pointerdown", ev => {
     if(!ev.target.closest(".cauta")) inchideSugestii();
   });
+})();
+</script>
+
+<div id="zapada" aria-hidden="true"></div>
+<script>
+/* Zăpadă discretă: puțini fulgi mici și semi-transparenți, ca textul să
+   rămână ușor de citit. Se oprește complet dacă utilizatorul cere
+   reducerea mișcării. */
+(function(){
+  const strat = document.getElementById("zapada");
+  if(!strat || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  const NR_FULGI = 18;
+  for(let i = 0; i < NR_FULGI; i++){
+    const fulg = document.createElement("span");
+    const marime = (2 + Math.random() * 3).toFixed(1);
+    fulg.className = "fulg";
+    fulg.style.width = marime + "px";
+    fulg.style.height = marime + "px";
+    fulg.style.left = (Math.random() * 100).toFixed(2) + "vw";
+    fulg.style.opacity = (0.25 + Math.random() * 0.3).toFixed(2);
+    fulg.style.setProperty("--drift", ((Math.random() - 0.5) * 60).toFixed(0) + "px");
+    fulg.style.animationDuration = (14 + Math.random() * 12).toFixed(1) + "s";
+    fulg.style.animationDelay = (-Math.random() * 26).toFixed(1) + "s";
+    strat.appendChild(fulg);
+  }
 })();
 </script>
 
