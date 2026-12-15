@@ -58,7 +58,8 @@
   /* ---------- HEADER ---------- */
   header.antet{
     padding:22px 0 20px;
-    border-bottom:1px solid var(--linie);
+    /* CRĂCIUN: linia dreaptă e înlocuită de beteală. Vezi backup/README.md. */
+    border-bottom:0;
   }
   .antet-inner{
     display:flex;
@@ -991,7 +992,43 @@
     .meci-sub .tag{ font-size:0.58rem; padding:2px 5px; }
   }
 
-  /* ---------- ZĂPADĂ discretă ---------- */
+  /* ============================================================
+     CRĂCIUN — beteală și globuri sub header.
+     DE ȘTERS DUPĂ CRĂCIUN: acest bloc, elementul .beteala din HTML
+     și readucerea lui border-bottom pe header.antet (vezi
+     backup/README.md sau copiază backup/index-standard.html).
+     ============================================================ */
+  .beteala{
+    position:relative;
+    height:16px;
+    overflow:hidden;
+    pointer-events:none;
+  }
+  .beteala::before{
+    content:"";
+    position:absolute;
+    left:0; right:0; top:5px;
+    height:2px;
+    border-radius:2px;
+    background:linear-gradient(90deg,#1E5C3B,#3FA66B,#1E5C3B);
+  }
+  .beteala::after{
+    content:"";
+    position:absolute;
+    left:0; right:0; top:0;
+    height:16px;
+    background-image:
+      radial-gradient(circle at 7px 8px,  #FF6B6E 0 3px,   transparent 3.5px),
+      radial-gradient(circle at 19px 4px, #F5C542 0 2.5px, transparent 3px),
+      radial-gradient(circle at 31px 10px,#FFFFFF 0 2.5px, transparent 3px),
+      radial-gradient(circle at 43px 5px, #3FC2B0 0 3px,   transparent 3.5px),
+      repeating-linear-gradient(90deg, rgba(63,166,107,0.5) 0 1px, transparent 1px 12px);
+    background-size:48px 16px, 48px 16px, 48px 16px, 48px 16px, 12px 16px;
+    background-repeat:repeat-x;
+    opacity:0.95;
+  }
+
+  /* ---------- CRĂCIUN — ZĂPADĂ discretă (de șters după sărbători) ---------- */
   #zapada{
     position:fixed;
     inset:0;
@@ -1052,6 +1089,7 @@
     </div>
   </div>
 </header>
+<div class="beteala" aria-hidden="true"></div>
 
 <section class="hero">
   <div class="container">
@@ -2213,7 +2251,8 @@ randTot();
 
 <div id="zapada" aria-hidden="true"></div>
 <script>
-/* Zăpadă discretă: puțini fulgi mici și semi-transparenți, ca textul să
+/* CRĂCIUN — DE ȘTERS DUPĂ SĂRBĂTORI (vezi backup/README.md).
+   Zăpadă discretă: puțini fulgi mici și semi-transparenți, ca textul să
    rămână ușor de citit. Se oprește complet dacă utilizatorul cere
    reducerea mișcării. */
 (function(){
