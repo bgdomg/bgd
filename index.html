@@ -330,6 +330,9 @@
   .card-pauza .pauza-verde{
     color:var(--accent);
   }
+  .card-pauza .pauza-interval{
+    color:#E5484D;
+  }
   .meci-data.meci-data-sfarsit{
     border-right:0;
     border-left:1px solid var(--linie);
@@ -1165,7 +1168,10 @@ const PAUZA = {
   data: "2026-12-22",
   sfarsit: "2027-01-10",
   ora: "00:00",
-  text: () => `<span class="pauza-alb">Vacanta</span> <span class="pauza-verde">de Craciun</span>`
+  text: () => {
+    const scurt = s => { const [, luna, zi] = String(s).split("-"); return `${zi}.${luna}`; };
+    return `<span class="pauza-alb">Vacanta</span> <span class="pauza-verde">de Craciun</span> <span class="pauza-interval">${scurt(PAUZA.data)} - ${scurt(PAUZA.sfarsit)}</span>`;
+  }
 };
 
 /* 4) ALTE_MECIURI — meciurile din campionat ale tuturor echipelor din grupă
