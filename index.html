@@ -1165,10 +1165,9 @@ const PAUZA = {
   data: "2026-12-22",
   sfarsit: "2027-01-10",
   ora: "00:00",
-  text: () => {
-    const scurt = s => { const [, luna, zi] = String(s).split("-"); return `${zi}.${luna}`; };
-    return `<span class="pauza-alb">Vacanta</span> <span class="pauza-verde">de Craciun</span> <span class="scor invinsa">${scurt(PAUZA.data)} - ${scurt(PAUZA.sfarsit)}</span>`;
-  }
+  scurt: s => { const [, luna, zi] = String(s).split("-"); return `${zi}.${luna}`; },
+  text: () => `<span class="pauza-alb">Vacanta</span> <span class="pauza-verde">de Craciun</span>`,
+  interval: () => `${PAUZA.scurt(PAUZA.data)} - ${PAUZA.scurt(PAUZA.sfarsit)}`
 };
 
 /* 4) ALTE_MECIURI — meciurile din campionat ale tuturor echipelor din grupă
@@ -1411,7 +1410,7 @@ function randCard(m){
   `;
 }
 
-/* Cardul de pauză: arată ca un card de meci și rămâne afișat permanent. */
+/* Cardul de pauză: aceeași structură ca un card de meci (text + scor). */
 function randCardPauza(){
   const inceput = parseData(PAUZA);
   const [anSf, lunaSf, ziSf] = PAUZA.sfarsit.split("-").map(Number);
@@ -1425,6 +1424,7 @@ function randCardPauza(){
       <div class="meci-corp">
         <div class="meci-echipe">
           <span class="pauza-text">${PAUZA.text()}</span>
+          <span class="scor invinsa">${PAUZA.interval()}</span>
         </div>
       </div>
       <div class="meci-data meci-data-sfarsit">
