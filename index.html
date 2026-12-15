@@ -330,9 +330,6 @@
   .card-pauza .pauza-verde{
     color:var(--accent);
   }
-  .card-pauza .pauza-interval{
-    color:#E5484D;
-  }
   .meci-data.meci-data-sfarsit{
     border-right:0;
     border-left:1px solid var(--linie);
@@ -1170,7 +1167,7 @@ const PAUZA = {
   ora: "00:00",
   text: () => {
     const scurt = s => { const [, luna, zi] = String(s).split("-"); return `${zi}.${luna}`; };
-    return `<span class="pauza-alb">Vacanta</span> <span class="pauza-verde">de Craciun</span> <span class="pauza-interval">${scurt(PAUZA.data)} - ${scurt(PAUZA.sfarsit)}</span>`;
+    return `<span class="pauza-alb">Vacanta</span> <span class="pauza-verde">de Craciun</span> <span class="scor invinsa">${scurt(PAUZA.data)} - ${scurt(PAUZA.sfarsit)}</span>`;
   }
 };
 
