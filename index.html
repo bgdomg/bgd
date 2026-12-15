@@ -1160,10 +1160,10 @@ const MECIURI = [
 
 ];
 
-/* 3b) PAUZA — card informational afisat permanent in taburile "Meciuri
-   viitoare" si "Rezultate", la locul sau cronologic: dupa ultimul meci
-   dinainte de 22.12 si inainte de meciurile adaugate dupa 10.01.
-   Nu dispare la schimbarea filtrului si nici cand se adauga meciuri noi. */
+/* 3b) PAUZA — card informational. Apare in "Meciuri viitoare" pana la
+   expirarea datei de sfarsit si in "Rezultate" doar la filtrul "Toate".
+   Se plaseaza cronologic: dupa meciurile dinainte de 22.12 si inainte
+   de cele adaugate dupa 10.01. */
 const PAUZA = {
   data: "2026-12-22",
   sfarsit: "2027-01-10",
@@ -1602,26 +1602,30 @@ function randTot(){
   const viitoare = meciuriFiltrate.filter(m => !m.jucat).sort((a,b) => parseData(a) - parseData(b));
   const jucate = meciuriFiltrate.filter(m => m.jucat).sort((a,b) => parseData(b) - parseData(a));
 
-  /* Cardul de pauză rămâne afișat permanent în ambele taburi, la locul său
-     cronologic: în lista crescătoare înainte de primul meci după 21.12, iar
-     în lista descrescătoare înaintea rezultatelor mai vechi de 21.12.
-     Meciurile noi adăugate după 11.01 vin automat după acest card. */
+  /* Cardul de pauză se vede în "Meciuri viitoare" până la expirarea datei
+     de sfârșit și în "Rezultate" numai la filtrul "Toate". Poziția rămâne
+     cronologică în ambele liste. */
   const dataPauza = parseData(PAUZA);
-  const cuPauza = (lista, ord, mesajGol) => {
+  const [anSf, lunaSf, ziSf] = PAUZA.sfarsit.split("-").map(Number);
+  const pauzaExpirata = new Date() >= new Date(anSf, lunaSf - 1, ziSf + 1);
+
+  const cuPauza = (lista, ord, mesajGol, adaugaPauza) => {
     const carduri = lista.map(randCard);
-    const pozitie = lista.findIndex(m => ord > 0
-      ? parseData(m) > dataPauza
-      : parseData(m) < dataPauza);
-    carduri.splice(pozitie === -1 ? carduri.length : pozitie, 0, randCardPauza());
+    if(adaugaPauza){
+      const pozitie = lista.findIndex(m => ord > 0
+        ? parseData(m) > dataPauza
+        : parseData(m) < dataPauza);
+      carduri.splice(pozitie === -1 ? carduri.length : pozitie, 0, randCardPauza());
+    }
     if(!lista.length) carduri.push(`<div class="gol">${mesajGol}</div>`);
     return carduri.join("");
   };
 
   document.getElementById("lista-viitoare").innerHTML = cuPauza(
-    viitoare, 1, "Nu sunt meciuri viitoare pentru acest filtru.");
+    viitoare, 1, "Nu sunt meciuri viitoare pentru acest filtru.", !pauzaExpirata);
 
   document.getElementById("lista-rezultate").innerHTML = cuPauza(
-    jucate, -1, "Încă nu există rezultate pentru acest filtru.");
+    jucate, -1, "Încă nu există rezultate pentru acest filtru.", filtruActiv === "Toate");
 
   randAlteMeciuri();
   randStatistici();
