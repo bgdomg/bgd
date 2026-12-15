@@ -749,7 +749,10 @@
     color:var(--text);
   }
   .extrem-tag{
-    margin-top:7px;
+    display:inline-block;
+    margin-left:6px;
+    vertical-align:middle;
+    white-space:nowrap;
   }
   .stat-extrem .tag{
     font-family:'Karla', sans-serif;
@@ -1798,8 +1801,7 @@ function randStatistici(){
     return `${zi}.${luna}.${an}`;
   };
   const extremHtml = (m) => m
-    ? `<span class="extrem-valoare">${m.scorEric}-${m.scorAdversar} cu ${m.adversar} · ${dataScurta(m.data)}</span>
-       <div class="extrem-tag">${tagHtml(m.competitie)}</div>`
+    ? `<span class="extrem-valoare">${m.scorEric}-${m.scorAdversar} cu ${m.adversar} · ${dataScurta(m.data)}<span class="extrem-tag">${tagHtml(m.competitie)}</span></span>`
     : `<span class="extrem-valoare">—</span>`;
 
   const CULORI = {
