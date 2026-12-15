@@ -1543,16 +1543,35 @@ function randFiltre(){
   const zona = document.getElementById("filtre-lista");
   const competitiiFolosite = [...new Set(MECIURI.map(m => m.competitie))];
 
-  // Regula: in tabul "viitoare" apar doar competitiile care au cel putin un
-  // meci nejucat. Se calculeaza din MECIURI, deci se actualizeaza automat
-  // cand adaugi meciuri noi sau le bifezi ca jucate.
+  // Data cea mai recentă a fiecărei competiții (jucată sau programată).
+  const ultimaData = new Map();
+  MECIURI.forEach(m => {
+    const data = String(m.data);
+    if(!ultimaData.has(m.competitie) || data > ultimaData.get(m.competitie)){
+      ultimaData.set(m.competitie, data);
+    }
+  });
+
+  // Regulă permanentă în "Rezultate": Campionat primul, Amical al doilea,
+  // iar restul după data celui mai recent meci (cele mai noi în stânga).
+  const FIXE = ["Campionat", "Amical"];
+  // În "viitoare" apar doar competițiile cu cel puțin un meci nejucat.
   const cuMeciuriViitoare = new Set(
     MECIURI.filter(m => !m.jucat).map(m => m.competitie)
   );
-  const competitiiFiltrate = tabActiv === "viitoare"
-    ? competitiiFolosite.filter(c => cuMeciuriViitoare.has(c))
-    : competitiiFolosite;
-  
+
+  let competitiiFiltrate;
+  if(tabActiv === "viitoare"){
+    competitiiFiltrate = competitiiFolosite.filter(c => cuMeciuriViitoare.has(c));
+  } else if(tabActiv === "rezultate"){
+    const rest = competitiiFolosite
+      .filter(c => !FIXE.includes(c))
+      .sort((a, b) => (ultimaData.get(b) || "").localeCompare(ultimaData.get(a) || ""));
+    competitiiFiltrate = [...FIXE.filter(c => competitiiFolosite.includes(c)), ...rest];
+  } else {
+    competitiiFiltrate = competitiiFolosite;
+  }
+
   const toate = ["Toate", ...competitiiFiltrate];
 
   zona.innerHTML = toate.map(nume => `
