@@ -748,6 +748,12 @@
     font-size:0.98rem;
     color:var(--text);
   }
+  .extrem-tag{
+    margin-top:7px;
+  }
+  .stat-extrem .tag{
+    font-family:'Karla', sans-serif;
+  }
   .stat-extrem.victorie .extrem-valoare{ color:var(--accent); }
   .stat-extrem.infrangere .extrem-valoare{ color:#E5484D; }
   .row-label{ display:block; }
@@ -1767,7 +1773,7 @@ function calculeazaStatistici(an){
 
     const diferenta = scorEric - scorAdversar;
     const adversar = m.eric === "gazda" ? m.oaspete : m.gazda;
-    const detaliu = { scorEric, scorAdversar, adversar, data:m.data, diferenta };
+    const detaliu = { scorEric, scorAdversar, adversar, data:m.data, diferenta, competitie:m.competitie };
     if(diferenta > 0 && (!ceaMaiCategorica || diferenta > ceaMaiCategorica.diferenta)) ceaMaiCategorica = detaliu;
     if(diferenta < 0 && (!ceaMaiDrastica || diferenta < ceaMaiDrastica.diferenta)) ceaMaiDrastica = detaliu;
 
@@ -1792,8 +1798,9 @@ function randStatistici(){
     return `${zi}.${luna}.${an}`;
   };
   const extremHtml = (m) => m
-    ? `${m.scorEric}-${m.scorAdversar} cu ${m.adversar} · ${dataScurta(m.data)}`
-    : "—";
+    ? `<span class="extrem-valoare">${m.scorEric}-${m.scorAdversar} cu ${m.adversar} · ${dataScurta(m.data)}</span>
+       <div class="extrem-tag">${tagHtml(m.competitie)}</div>`
+    : `<span class="extrem-valoare">—</span>`;
 
   const CULORI = {
     campionat: "63,194,176",
@@ -1865,11 +1872,11 @@ function randStatistici(){
       <div class="stat-extreme">
         <div class="stat-extrem victorie">
           <span class="extrem-eticheta">Cea mai categorică victorie</span>
-          <span class="extrem-valoare">${extremHtml(ceaMaiCategorica)}</span>
+          ${extremHtml(ceaMaiCategorica)}
         </div>
         <div class="stat-extrem infrangere">
           <span class="extrem-eticheta">Cea mai drastică înfrângere</span>
-          <span class="extrem-valoare">${extremHtml(ceaMaiDrastica)}</span>
+          ${extremHtml(ceaMaiDrastica)}
         </div>
       </div>
     </div>
